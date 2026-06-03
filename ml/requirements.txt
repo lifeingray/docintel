@@ -1,0 +1,30 @@
+# Data/ML plane — pinned to compatible majors; tested on Python 3.12.
+
+# API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+python-dotenv==1.0.1
+
+# Embeddings + vector store (all local/free)
+sentence-transformers==3.3.1
+chromadb==0.5.23
+
+# Classic ML (the trained classifier)
+scikit-learn==1.6.0
+pandas==2.2.3
+numpy==2.2.1
+joblib==1.4.2
+
+# Notebook (the "I trained a model" artifact)
+jupyterlab==4.3.4
+matplotlib==3.10.0
+
+# Frontier provider (for eval scoring / LLM-as-judge)
+anthropic==0.42.0
+
+# Dataset download
+datasets==3.2.0
+
+# HTTP (local-vs-frontier eval calls to Ollama)
+httpx==0.28.1

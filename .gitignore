@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.local
+*.key
+
+# Python
+ml/.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Node / Next.js
+app/node_modules/
+app/.next/
+app/out/
+node_modules/
+
+# Data & model artifacts (large / regenerable)
+data/raw/
+data/*.csv
+# on-disk vector store
+ml/store/
+# trained model files (*.joblib, *.pkl)
+ml/artifacts/
+*.gguf
+
+# Eval outputs
+evals/results/*.json
+!evals/results/.gitkeep
+
+# OS
+.DS_Store
