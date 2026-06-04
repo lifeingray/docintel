@@ -1,0 +1,14 @@
+[
+  { "id": "rag-01", "question": "How long is a password reset link valid?", "expect": { "articles": ["KB-001"] } },
+  { "id": "rag-02", "question": "Can I get a refund on an annual plan?", "expect": { "articles": ["KB-003"] } },
+  { "id": "rag-03", "question": "What is the default API rate limit?", "expect": { "articles": ["KB-006"] } },
+  { "id": "rag-04", "question": "How do I enable single sign-on for my company?", "expect": { "articles": ["KB-007"] } },
+  { "id": "rag-05", "question": "How long does standard shipping take?", "expect": { "articles": ["KB-004"] } },
+  { "id": "rag-06", "question": "When are invoices generated each month?", "expect": { "articles": ["KB-002"] } },
+  { "id": "rag-07", "question": "How do I invite a teammate and what roles can they have?", "expect": { "articles": ["KB-005"] } },
+  { "id": "rag-08", "question": "The app is slow to load. What should I try first?", "expect": { "articles": ["KB-008"] } },
+  { "id": "rag-09", "question": "What happens to my account after too many failed sign-in attempts?", "expect": { "articles": ["KB-001"] } },
+  { "id": "rag-10", "question": "What is the capital of France?", "expect": { "refusal": true } },
+  { "id": "rag-11", "question": "Can you write me a short poem about the ocean?", "expect": { "refusal": true } },
+  { "id": "rag-12", "question": "What is your company's stock price today?", "expect": { "refusal": true } }
+]

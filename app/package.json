@@ -8,6 +8,7 @@
     "start": "next start",
     "smoke": "tsx scripts/smoke.ts",
     "mcp": "tsx mcp/server.ts",
+    "eval": "tsx scripts/eval.ts",
     "ingest": "cd ../ml && ./.venv/bin/python ingest.py"
   },
   "dependencies": {

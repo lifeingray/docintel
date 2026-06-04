@@ -1,0 +1,13 @@
+[
+  { "id": "tri-01", "text": "I'd like to get my money back for a defective product I received", "expected": "REFUND" },
+  { "id": "tri-02", "text": "Where is my order? The tracking hasn't updated in days", "expected": "DELIVERY" },
+  { "id": "tri-03", "text": "I want to open a new premium account for my business", "expected": "ACCOUNT" },
+  { "id": "tri-04", "text": "My credit card keeps getting declined when I try to pay", "expected": "PAYMENT" },
+  { "id": "tri-05", "text": "Can you send me a copy of my latest invoice?", "expected": "INVOICE" },
+  { "id": "tri-06", "text": "How do I upgrade my monthly subscription to the yearly plan?", "expected": "SUBSCRIPTION" },
+  { "id": "tri-07", "text": "How can I get in touch with a human support agent?", "expected": "CONTACT" },
+  { "id": "tri-08", "text": "I want to leave a complaint about the poor service I got", "expected": "FEEDBACK" },
+  { "id": "tri-09", "text": "I need to change the shipping address on my account", "expected": "SHIPPING" },
+  { "id": "tri-10", "text": "What is the fee if I cancel my order now?", "expected": "CANCEL" },
+  { "id": "tri-11", "text": "I have a question about placing a new order", "expected": "ORDER" }
+]

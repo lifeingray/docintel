@@ -107,3 +107,16 @@ button:disabled { opacity: 0.5; cursor: default; }
 .tile p { margin: 0; color: var(--muted); font-size: 14px; }
 
 .spinner { color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.bad td { color: #fca5a5; }
+.delta-up { color: var(--good); }
+.delta-down { color: #fca5a5; }
+.delta-flat { color: var(--muted); }
+.metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 24px; margin-top: 8px; }
+.metric { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--border); padding: 5px 0; }
+.metric .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+.warn-banner { background: #2a230e; border: 1px solid var(--warn); color: #f3d98b; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 12px 0; }
