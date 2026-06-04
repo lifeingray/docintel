@@ -42,10 +42,33 @@ accuracy 82% → 100% (macro-F1 0.79 → 1.00)** with no regressions — the two
 golden cases (a tracking question mis-routed to ORDER; an order question mis-routed to ACCOUNT)
 both flipped to correct.
 
-## Consequences / what's still missing
+## Two loops, because RAG and the classifier improve differently
 
-This is the loop in miniature. Production would add: real feedback capture at scale, review/
-moderation before promotion, dedup and class-balance checks, scheduled retraining, drift
-monitoring, and a held-out eval that grows from *real* failures over time. RAG feedback is
-captured but its improvement path (curate KB, fix retrieval) is manual — see
-[if-this-were-production](if-this-were-production.md).
+The key mental model: **you don't retrain your way to better RAG.** So there are two distinct
+loops sharing one capture mechanism:
+
+- **Triage (a trained model):** reviewed feedback → training data → retrain. Improvement =
+  *better data*. (82% → 100%, above.)
+- **RAG (retrieval + content):** a reviewed question is promoted into the eval golden set as an
+  "answerable" case (`promoteRagToGolden`). It then shows as a **failing** case until the gap is
+  closed by adding a KB article / improving retrieval and re-ingesting. Improvement =
+  *better knowledge*, not training.
+
+Demonstrated: flagging "Do you offer student discounts?" promoted it to the golden set, where it
+failed (the system correctly refused — no KB coverage), dropping RAG citation-validity to 92%.
+Adding `data/kb/discounts-and-promotions.md` and re-ingesting flipped it to a cited answer and
+restored 100%. Same capture → measure → improve loop, different improvement lever.
+
+## Interactions are logged, not just ratings
+
+Every Chat/Agent interaction is logged as **pending** the moment it happens, so it lands in a
+review queue for a human to read and rate — rather than only capturing the ones a user
+volunteers a rating on. Rating moves it to *reviewed*. This is what a labelling/triage console
+looks like in miniature.
+
+## What's still missing (production)
+
+Real feedback capture at scale, review/moderation before promotion, dedup and class-balance
+checks, scheduled retraining, drift monitoring, and "cited but wrong" detection (the
+deterministic RAG scorer can't catch a confidently-wrong-but-cited answer — that needs the
+judge or the human signal). See [if-this-were-production](if-this-were-production.md).

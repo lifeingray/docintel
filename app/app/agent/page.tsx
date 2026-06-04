@@ -44,12 +44,14 @@ export default function AgentPage() {
   const [provider, setProvider] = useState<"ollama" | "anthropic">("ollama");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AgentResult | null>(null);
+  const [interactionId, setInteractionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function triage(text: string) {
     setLoading(true);
     setError(null);
     setResult(null);
+    setInteractionId(null);
     try {
       const res = await fetch("/api/agent", {
         method: "POST",
@@ -59,6 +61,20 @@ export default function AgentPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "request failed");
       setResult(data as AgentResult);
+      // Log this interaction so it lands in the review queue (even before it's rated).
+      const logged = await fetch("/api/feedback/interaction", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "triage",
+          provider: data.provider,
+          input: data.ticket,
+          output: data.classification?.label ?? "",
+          outputDetail: data.finalReply,
+          meta: { citations: (data.citations ?? []).map((c: { metadata: { article_id: string } }) => c.metadata.article_id) },
+        }),
+      }).then((r) => r.json()).catch(() => null);
+      setInteractionId(logged?.id ?? null);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -127,14 +143,7 @@ export default function AgentPage() {
             <h2 style={{ marginTop: 4 }}>Drafted reply</h2>
             <div className="answer">{result.finalReply}</div>
 
-            <FeedbackBar
-              kind="triage"
-              input={result.ticket}
-              output={result.classification?.label ?? ""}
-              provider={result.provider}
-              categories={CATEGORIES}
-              meta={{ citations: result.citations.map((c) => c.metadata.article_id) }}
-            />
+            <FeedbackBar interactionId={interactionId} kind="triage" categories={CATEGORIES} />
           </div>
 
           <h2>Tool-call trace</h2>

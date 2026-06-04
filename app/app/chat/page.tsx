@@ -41,14 +41,14 @@ export default function ChatPage() {
   const [provider, setProvider] = useState<"ollama" | "anthropic">("ollama");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RagResult | null>(null);
-  const [asked, setAsked] = useState("");
+  const [interactionId, setInteractionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function ask(question: string) {
     setLoading(true);
     setError(null);
     setResult(null);
-    setAsked(question);
+    setInteractionId(null);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -58,6 +58,19 @@ export default function ChatPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "request failed");
       setResult(data as RagResult);
+      // Log this interaction so it lands in the review queue (even before it's rated).
+      const logged = await fetch("/api/feedback/interaction", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          kind: "rag",
+          provider: data.provider,
+          input: question,
+          output: data.answer,
+          meta: { articleIds: data.contexts.map((c: SearchHit) => c.metadata.article_id) },
+        }),
+      }).then((r) => r.json()).catch(() => null);
+      setInteractionId(logged?.id ?? null);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -136,13 +149,7 @@ export default function ChatPage() {
             <span>cost: ${result.costUsd.toFixed(6)}</span>
           </div>
 
-          <FeedbackBar
-            kind="rag"
-            input={asked}
-            output={result.answer}
-            provider={result.provider}
-            meta={{ articleIds: result.contexts.map((c) => c.metadata.article_id) }}
-          />
+          <FeedbackBar interactionId={interactionId} kind="rag" />
         </div>
       )}
     </div>

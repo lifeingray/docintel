@@ -35,9 +35,13 @@ export function scoreRagItem(
     return { retrievalHit: null, citationValid: refused, refusalCorrect: refused, articlesRetrieved };
   }
 
-  const retrievalHit = (expect.articles ?? []).some((a) => articlesRetrieved.includes(a));
+  // No specific expected article (e.g. a promoted "answerable" case) → retrieval hit is n/a;
+  // the case is judged purely on producing a valid, non-refused, cited answer.
+  const retrievalHit = expect.articles?.length
+    ? expect.articles.some((a) => articlesRetrieved.includes(a))
+    : null;
   const cites = citedIndices(answer);
-  const citationValid = cites.length > 0 && cites.every((n) => n >= 1 && n <= contexts.length);
+  const citationValid = !isRefusal(answer) && cites.length > 0 && cites.every((n) => n >= 1 && n <= contexts.length);
   return { retrievalHit, citationValid, refusalCorrect: null, articlesRetrieved };
 }
 
