@@ -28,3 +28,6 @@ datasets==3.2.0
 
 # HTTP (local-vs-frontier eval calls to Ollama)
 httpx==0.28.1
+
+# Tests
+pytest==8.3.4

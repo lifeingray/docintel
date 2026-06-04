@@ -9,7 +9,10 @@
     "smoke": "tsx scripts/smoke.ts",
     "mcp": "tsx mcp/server.ts",
     "eval": "tsx scripts/eval.ts",
-    "ingest": "cd ../ml && ./.venv/bin/python ingest.py"
+    "ingest": "cd ../ml && ./.venv/bin/python ingest.py",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",
@@ -25,6 +28,7 @@
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
 }

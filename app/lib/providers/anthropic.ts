@@ -9,7 +9,7 @@ import type { CompleteOptions, CompletionResult, Msg, Provider, ToolCall } from 
 // Serialize our provider-agnostic Msg union into Anthropic's format: assistant tool calls
 // become `tool_use` blocks; consecutive tool results are grouped into one user turn of
 // `tool_result` blocks (Anthropic requires every tool_use be answered in the next user turn).
-function toAnthropicMessages(msgs: Msg[]): Anthropic.MessageParam[] {
+export function toAnthropicMessages(msgs: Msg[]): Anthropic.MessageParam[] {
   const out: Anthropic.MessageParam[] = [];
   let pending: Anthropic.ToolResultBlockParam[] = [];
   const flush = () => {

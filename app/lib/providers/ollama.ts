@@ -1,10 +1,30 @@
 // Local provider: Ollama's /api/chat. Free (costUsd = 0). llama3.1 supports tool-calling,
 // which the agent relies on. Token counts come back as prompt_eval_count / eval_count.
 import { env } from "../env";
-import type { CompleteOptions, CompletionResult, Provider, ToolCall } from "./types";
+import type { CompleteOptions, CompletionResult, Msg, Provider, ToolCall } from "./types";
 
 interface OllamaToolCall {
   function: { name: string; arguments: Record<string, unknown> };
+}
+
+// Serialize our provider-agnostic Msg union into Ollama's chat format: assistant turns carry
+// `tool_calls`; tool results are role:"tool" messages. Exported so it can be unit-tested.
+export function toOllamaMessages(msgs: Msg[]): Record<string, unknown>[] {
+  return msgs.map((m) => {
+    if (m.role === "assistant") {
+      return {
+        role: "assistant",
+        content: m.content,
+        ...(m.toolCalls?.length
+          ? { tool_calls: m.toolCalls.map((tc) => ({ function: { name: tc.name, arguments: tc.input } })) }
+          : {}),
+      };
+    }
+    if (m.role === "tool") {
+      return { role: "tool", content: m.content, tool_name: m.name };
+    }
+    return { role: "user", content: m.content };
+  });
 }
 
 interface OllamaResponse {
@@ -19,30 +39,9 @@ export class OllamaProvider implements Provider {
   constructor(readonly model: string = env.ollamaModel) {}
 
   async complete(opts: CompleteOptions): Promise<CompletionResult> {
-    // Ollama's chat format: assistant turns carry `tool_calls`; tool results come back as
-    // role:"tool" messages. Map our provider-agnostic Msg union onto that.
-    const mapped = opts.messages.map((m) => {
-      if (m.role === "assistant") {
-        return {
-          role: "assistant",
-          content: m.content,
-          ...(m.toolCalls?.length
-            ? {
-                tool_calls: m.toolCalls.map((tc) => ({
-                  function: { name: tc.name, arguments: tc.input },
-                })),
-              }
-            : {}),
-        };
-      }
-      if (m.role === "tool") {
-        return { role: "tool", content: m.content, tool_name: m.name };
-      }
-      return { role: "user", content: m.content };
-    });
     const messages = [
       ...(opts.system ? [{ role: "system", content: opts.system }] : []),
-      ...mapped,
+      ...toOllamaMessages(opts.messages),
     ];
     const body: Record<string, unknown> = {
       model: this.model,

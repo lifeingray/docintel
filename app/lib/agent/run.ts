@@ -37,7 +37,7 @@ export interface AgentResult {
 // those: it scans the text for balanced {...} blocks that parse to a known tool invocation,
 // returning them as ToolCalls plus the text with those blocks stripped out. Frontier models
 // rarely need this; it's what makes the local-model path actually work.
-function parseTextToolCalls(text: string, known: string[]): { calls: ToolCall[]; cleaned: string } {
+export function parseTextToolCalls(text: string, known: string[]): { calls: ToolCall[]; cleaned: string } {
   const stripped = text.replace(/```(?:json)?/gi, "");
   const spans: [number, number][] = [];
   for (let i = 0; i < stripped.length; i++) {
