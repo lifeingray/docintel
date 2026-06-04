@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { FeedbackBar } from "../../components/FeedbackBar";
+
 interface SearchHit {
   id: string;
   text: string;
@@ -39,12 +41,14 @@ export default function ChatPage() {
   const [provider, setProvider] = useState<"ollama" | "anthropic">("ollama");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<RagResult | null>(null);
+  const [asked, setAsked] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function ask(question: string) {
     setLoading(true);
     setError(null);
     setResult(null);
+    setAsked(question);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -131,6 +135,14 @@ export default function ChatPage() {
             <span>tokens: {result.usage.inputTokens}→{result.usage.outputTokens}</span>
             <span>cost: ${result.costUsd.toFixed(6)}</span>
           </div>
+
+          <FeedbackBar
+            kind="rag"
+            input={asked}
+            output={result.answer}
+            provider={result.provider}
+            meta={{ articleIds: result.contexts.map((c) => c.metadata.article_id) }}
+          />
         </div>
       )}
     </div>

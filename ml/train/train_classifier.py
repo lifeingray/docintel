@@ -32,6 +32,11 @@ from sklearn.pipeline import Pipeline
 ML_DIR = Path(__file__).resolve().parent.parent
 ARTIFACTS = ML_DIR / "artifacts"
 DATA_CSV = ML_DIR.parent / "data" / "tickets.csv"
+# Corrected/confirmed tickets promoted from the feedback flywheel (see app/lib/feedback.ts).
+# These are real-language examples from "production", so we upweight them: they represent the
+# distribution we actually serve, vs the templated base corpus.
+FEEDBACK_CSV = ML_DIR.parent / "data" / "feedback_tickets.csv"
+FEEDBACK_WEIGHT = 30.0
 DATASET = "bitext/Bitext-customer-support-llm-chatbot-training-dataset"
 RANDOM_STATE = 42
 
@@ -78,8 +83,22 @@ def main() -> None:
     base_acc = accuracy_score(y_test, baseline.predict(X_test))
     base_f1 = f1_score(y_test, baseline.predict(X_test), average="macro")
 
+    # Fold in flywheel feedback (if any) as extra TRAIN rows — never into the test split, and
+    # never the eval golden set. Upweighted because it's the real distribution we serve.
+    train_text = list(X_train)
+    train_label = list(y_train)
+    weights = [1.0] * len(train_text)
+    n_feedback = 0
+    if FEEDBACK_CSV.exists():
+        fb = pd.read_csv(FEEDBACK_CSV).dropna(subset=["text", "label"])
+        n_feedback = len(fb)
+        train_text += list(fb["text"])
+        train_label += list(fb["label"])
+        weights += [FEEDBACK_WEIGHT] * n_feedback
+        print(f"Folded in {n_feedback} feedback rows (weight {FEEDBACK_WEIGHT}x).")
+
     # Model.
-    model = build_model().fit(X_train, y_train)
+    model = build_model().fit(train_text, train_label, clf__sample_weight=weights)
     pred = model.predict(X_test)
     acc = accuracy_score(y_test, pred)
     macro_f1 = f1_score(y_test, pred, average="macro")
@@ -112,6 +131,7 @@ def main() -> None:
                 "dataset": DATASET,
                 "n_train": len(X_train),
                 "n_test": len(X_test),
+                "n_feedback": n_feedback,
                 "labels": labels,
                 "baseline": {"accuracy": base_acc, "macro_f1": base_f1},
                 "model": {"accuracy": acc, "macro_f1": macro_f1, "per_class": report},

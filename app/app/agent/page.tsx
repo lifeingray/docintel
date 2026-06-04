@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 
+import { FeedbackBar } from "../../components/FeedbackBar";
+
+// The routing taxonomy (Bitext categories) the classifier predicts — offered as correction options.
+const CATEGORIES = [
+  "ACCOUNT", "CANCEL", "CONTACT", "DELIVERY", "FEEDBACK", "INVOICE",
+  "ORDER", "PAYMENT", "REFUND", "SHIPPING", "SUBSCRIPTION",
+];
+
 interface ToolCall { id: string; name: string; input: Record<string, unknown> }
 interface TraceStep {
   kind: "model" | "tool";
@@ -118,6 +126,15 @@ export default function AgentPage() {
             </div>
             <h2 style={{ marginTop: 4 }}>Drafted reply</h2>
             <div className="answer">{result.finalReply}</div>
+
+            <FeedbackBar
+              kind="triage"
+              input={result.ticket}
+              output={result.classification?.label ?? ""}
+              provider={result.provider}
+              categories={CATEGORIES}
+              meta={{ citations: result.citations.map((c) => c.metadata.article_id) }}
+            />
           </div>
 
           <h2>Tool-call trace</h2>

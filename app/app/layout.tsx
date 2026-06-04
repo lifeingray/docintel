@@ -19,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/chat">Chat (RAG)</Link>
             <Link href="/agent">Agent</Link>
             <Link href="/evals">Evals</Link>
+            <Link href="/feedback">Feedback</Link>
           </nav>
         </header>
         <main className="container">{children}</main>

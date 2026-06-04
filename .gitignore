@@ -19,6 +19,8 @@ node_modules/
 # Data & model artifacts (large / regenerable)
 data/raw/
 data/*.csv
+# runtime feedback log (flywheel)
+data/feedback/
 # on-disk vector store
 ml/store/
 # trained model files (*.joblib, *.pkl)
